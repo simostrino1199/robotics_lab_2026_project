@@ -1,0 +1,279 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="coop_rover">
+
+  <xacro:property name="chassis_l" value="0.38"/>
+  <xacro:property name="chassis_w" value="0.28"/>
+  <xacro:property name="chassis_h" value="0.12"/>
+  <xacro:property name="wheel_r" value="0.06"/>
+  <xacro:property name="wheel_w" value="0.035"/>
+  <xacro:property name="wheel_sep" value="0.33"/>
+
+  <!-- Base Footprint on Ground -->
+  <link name="rover_base_footprint">
+    <inertial>
+      <mass value="0.05"/>
+      <inertia ixx="1e-4" ixy="0" ixz="0" iyy="1e-4" iyz="0" izz="1e-4"/>
+    </inertial>
+  </link>
+
+  <joint name="rover_footprint_joint" type="fixed">
+    <parent link="rover_base_footprint"/>
+    <child link="rover_base_link"/>
+    <origin xyz="0 0 ${wheel_r + 0.05}" rpy="0 0 0"/>
+  </joint>
+  <gazebo reference="rover_footprint_joint">
+    <preserveFixedJoint>true</preserveFixedJoint>
+  </gazebo>
+
+  <!-- Main Chassis (center at z = 0.11m, top at 0.17m) -->
+  <link name="rover_base_link">
+    <visual>
+      <geometry><box size="${chassis_l} ${chassis_w} ${chassis_h}"/></geometry>
+      <material name="rover_body"><color rgba="0.18 0.22 0.28 1"/></material>
+    </visual>
+    <collision>
+      <geometry><box size="${chassis_l} ${chassis_w} ${chassis_h}"/></geometry>
+    </collision>
+    <inertial>
+      <mass value="8.0"/>
+      <inertia ixx="0.08" ixy="0" ixz="0" iyy="0.12" iyz="0" izz="0.16"/>
+    </inertial>
+  </link>
+
+  <!-- Payload Cradle on Top (top surface at z_world = 0.26m) -->
+  <joint name="rover_cradle_joint" type="fixed">
+    <parent link="rover_base_link"/>
+    <child link="rover_cradle_link"/>
+    <origin xyz="0.02 0.0 0.14" rpy="0 0 0"/>
+  </joint>
+  <gazebo reference="rover_cradle_joint">
+    <preserveFixedJoint>true</preserveFixedJoint>
+  </gazebo>
+
+  <link name="rover_cradle_link">
+    <!-- Support column -->
+    <visual>
+      <origin xyz="0 0 -0.045" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.05" length="0.08"/></geometry>
+      <material name="silver"><color rgba="0.65 0.68 0.72 1"/></material>
+    </visual>
+    <!-- Tray plate (center at z_world = 0.25m, thickness 0.02m -> top at 0.26m) -->
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><box size="0.16 0.16 0.02"/></geometry>
+      <material name="cyan_pad"><color rgba="0.05 0.75 0.85 1"/></material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><box size="0.16 0.16 0.02"/></geometry>
+    </collision>
+    <inertial>
+      <mass value="0.5"/>
+      <inertia ixx="0.002" ixy="0" ixz="0" iyy="0.002" iyz="0" izz="0.003"/>
+    </inertial>
+  </link>
+
+  <!-- Drive Wheels -->
+  <xacro:macro name="drive_wheel" params="prefix y_offset">
+    <joint name="rover_${prefix}_wheel_joint" type="continuous">
+      <parent link="rover_base_link"/>
+      <child link="rover_${prefix}_wheel_link"/>
+      <origin xyz="0.0 ${y_offset} -0.05" rpy="-1.57079632679 0 0"/>
+      <axis xyz="0 0 1"/>
+    </joint>
+
+    <link name="rover_${prefix}_wheel_link">
+      <visual>
+        <geometry><cylinder radius="${wheel_r}" length="${wheel_w}"/></geometry>
+        <material name="tire"><color rgba="0.10 0.10 0.12 1"/></material>
+      </visual>
+      <collision>
+        <geometry><cylinder radius="${wheel_r}" length="${wheel_w}"/></geometry>
+      </collision>
+      <inertial>
+        <mass value="0.8"/>
+        <inertia ixx="0.001" ixy="0" ixz="0" iyy="0.001" iyz="0" izz="0.002"/>
+      </inertial>
+    </link>
+
+    <gazebo reference="rover_${prefix}_wheel_link">
+      <mu1>1.2</mu1>
+      <mu2>1.2</mu2>
+    </gazebo>
+  </xacro:macro>
+
+  <xacro:drive_wheel prefix="left" y_offset="${wheel_sep / 2.0}"/>
+  <xacro:drive_wheel prefix="right" y_offset="${-wheel_sep / 2.0}"/>
+
+  <!-- Front & Rear Low-Friction Caster Wheels -->
+  <xacro:macro name="caster" params="prefix x_offset">
+    <joint name="rover_${prefix}_caster_joint" type="fixed">
+      <parent link="rover_base_link"/>
+      <child link="rover_${prefix}_caster_link"/>
+      <origin xyz="${x_offset} 0 -0.08" rpy="0 0 0"/>
+    </joint>
+    <link name="rover_${prefix}_caster_link">
+      <visual>
+        <geometry><sphere radius="0.03"/></geometry>
+        <material name="caster_mat"><color rgba="0.45 0.45 0.48 1"/></material>
+      </visual>
+      <collision>
+        <geometry><sphere radius="0.03"/></geometry>
+      </collision>
+      <inertial>
+        <mass value="0.2"/>
+        <inertia ixx="0.0001" ixy="0" ixz="0" iyy="0.0001" iyz="0" izz="0.0001"/>
+      </inertial>
+    </link>
+    <gazebo reference="rover_${prefix}_caster_link">
+      <mu1>0.001</mu1>
+      <mu2>0.001</mu2>
+    </gazebo>
+  </xacro:macro>
+
+  <xacro:caster prefix="front" x_offset="0.14"/>
+  <xacro:caster prefix="rear" x_offset="-0.14"/>
+
+  <!-- Front RGB-D Camera for Vision-Based Navigation & Docking -->
+  <joint name="rover_rgbd_joint" type="fixed">
+    <parent link="rover_base_link"/>
+    <child link="rover_rgbd_link"/>
+    <origin xyz="0.19 0.0 0.08" rpy="0 0.0 0"/>
+  </joint>
+  <gazebo reference="rover_rgbd_joint">
+    <preserveFixedJoint>true</preserveFixedJoint>
+  </gazebo>
+
+  <link name="rover_rgbd_link">
+    <visual>
+      <geometry><box size="0.03 0.09 0.03"/></geometry>
+      <material name="cam_black"><color rgba="0.08 0.08 0.10 1"/></material>
+    </visual>
+    <inertial>
+      <mass value="0.05"/>
+      <inertia ixx="1e-4" ixy="0" ixz="0" iyy="1e-4" iyz="0" izz="1e-4"/>
+    </inertial>
+  </link>
+
+  <joint name="rover_rgbd_optical_joint" type="fixed">
+    <parent link="rover_rgbd_link"/>
+    <child link="rover_rgbd_optical_frame"/>
+    <origin xyz="0 0 0" rpy="-1.57079632679 0 -1.57079632679"/>
+  </joint>
+  <link name="rover_rgbd_optical_frame"/>
+
+  <gazebo reference="rover_rgbd_link">
+    <sensor name="rover_rgbd" type="rgbd_camera">
+      <camera>
+        <horizontal_fov>1.30</horizontal_fov>
+        <image><width>640</width><height>480</height><format>R8G8B8</format></image>
+        <clip><near>0.1</near><far>8.0</far></clip>
+      </camera>
+      <always_on>1</always_on>
+      <update_rate>20</update_rate>
+      <visualize>false</visualize>
+      <topic>/rover/rgbd</topic>
+      <gz_frame_id>rover_rgbd_optical_frame</gz_frame_id>
+    </sensor>
+  </gazebo>
+
+  <!-- 2D Planar LiDAR (Safety Obstacle Shield) -->
+  <joint name="rover_lidar_joint" type="fixed">
+    <parent link="rover_base_link"/>
+    <child link="rover_lidar_link"/>
+    <origin xyz="0.16 0.0 0.045" rpy="0 0 0"/>
+  </joint>
+  <gazebo reference="rover_lidar_joint">
+    <preserveFixedJoint>true</preserveFixedJoint>
+  </gazebo>
+
+  <link name="rover_lidar_link">
+    <visual>
+      <geometry><cylinder radius="0.035" length="0.03"/></geometry>
+      <material name="lidar_blue"><color rgba="0.1 0.3 0.8 1"/></material>
+    </visual>
+    <inertial>
+      <mass value="0.05"/>
+      <inertia ixx="1e-4" ixy="0" ixz="0" iyy="1e-4" iyz="0" izz="1e-4"/>
+    </inertial>
+  </link>
+
+  <gazebo reference="rover_lidar_link">
+    <sensor name="rover_lidar" type="gpu_lidar">
+      <pose>0 0 0 0 0 0</pose>
+      <topic>/rover/scan</topic>
+      <update_rate>15</update_rate>
+      <gz_frame_id>rover_lidar_link</gz_frame_id>
+      <lidar>
+        <scan>
+          <horizontal>
+            <samples>360</samples>
+            <resolution>1</resolution>
+            <min_angle>-2.356</min_angle>
+            <max_angle>2.356</max_angle>
+          </horizontal>
+        </scan>
+        <range>
+          <min>0.12</min>
+          <max>6.0</max>
+          <resolution>0.01</resolution>
+        </range>
+      </lidar>
+      <always_on>1</always_on>
+      <visualize>false</visualize>
+    </sensor>
+  </gazebo>
+
+  <!-- Differential Drive Plugin -->
+  <gazebo>
+    <plugin filename="gz-sim-diff-drive-system" name="gz::sim::systems::DiffDrive">
+      <left_joint>rover_left_wheel_joint</left_joint>
+      <right_joint>rover_right_wheel_joint</right_joint>
+      <wheel_separation>${wheel_sep}</wheel_separation>
+      <wheel_radius>${wheel_r}</wheel_radius>
+      <max_linear_acceleration>1.5</max_linear_acceleration>
+      <min_linear_acceleration>-1.5</min_linear_acceleration>
+      <max_angular_acceleration>3.0</max_angular_acceleration>
+      <min_angular_acceleration>-3.0</min_angular_acceleration>
+      <topic>/rover/cmd_vel</topic>
+      <odom_topic>/rover/odom</odom_topic>
+      <tf_topic>/rover/tf</tf_topic>
+      <frame_id>odom</frame_id>
+      <child_frame_id>rover_base_footprint</child_frame_id>
+      <odom_publish_frequency>30</odom_publish_frequency>
+    </plugin>
+  </gazebo>
+
+  <!-- Joint State Publisher for wheel links -->
+  <gazebo>
+    <plugin filename="gz-sim-joint-state-publisher-system" name="gz::sim::systems::JointStatePublisher">
+      <joint_name>rover_left_wheel_joint</joint_name>
+      <joint_name>rover_right_wheel_joint</joint_name>
+      <topic>/rover/joint_states</topic>
+    </plugin>
+  </gazebo>
+
+  <!-- DetachableJoint Plugins on rover_cradle_link for secure transport -->
+  <gazebo>
+    <plugin filename="gz-sim-detachable-joint-system" name="gz::sim::systems::DetachableJoint">
+      <parent_link>rover_cradle_link</parent_link>
+      <child_model>payload_incoming</child_model>
+      <child_link>link</child_link>
+      <attach_topic>/rover/attach_incoming</attach_topic>
+      <detach_topic>/rover/detach_incoming</detach_topic>
+      <suppress_child_warning>true</suppress_child_warning>
+    </plugin>
+  </gazebo>
+
+  <gazebo>
+    <plugin filename="gz-sim-detachable-joint-system" name="gz::sim::systems::DetachableJoint">
+      <parent_link>rover_cradle_link</parent_link>
+      <child_model>payload_validated</child_model>
+      <child_link>link</child_link>
+      <attach_topic>/rover/attach_validated</attach_topic>
+      <detach_topic>/rover/detach_validated</detach_topic>
+      <suppress_child_warning>true</suppress_child_warning>
+    </plugin>
+  </gazebo>
+
+</robot>

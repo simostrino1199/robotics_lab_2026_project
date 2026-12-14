@@ -1,0 +1,36 @@
+cartesian_effort_controller_node:
+  ros__parameters:
+    use_sim_time: true
+    kp_pos: 155.0
+    kd_pos: 19.0
+    ki_pos: 45.0
+    kp_phi: 8.0
+    kd_phi: 0.55
+    ki_phi: 1.5
+    joint_damping: 0.35
+    position_tolerance: 0.018
+    telemetry_csv: "/tmp/arm_telemetry.csv"
+
+markerless_vision_node:
+  ros__parameters:
+    use_sim_time: true
+    camera_frame: "gantry_camera_optical_frame"
+    world_frame: "world"
+    arm_frame: "arm_base_link"
+    cube_half_height: 0.04
+
+vision_nav_node:
+  ros__parameters:
+    use_sim_time: true
+    max_linear_vel: 0.36
+    max_angular_vel: 0.85
+    k_omega_vis: 1.45
+    telemetry_csv: "/tmp/rover_nav_telemetry.csv"
+
+mission_orchestrator_node:
+  ros__parameters:
+    use_sim_time: true
+    startup_delay_sec: 6.0
+    dock_distance: 0.22
+    shipping_distance: 0.28
+    auto_start: true

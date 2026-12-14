@@ -1,0 +1,17 @@
+# Goal: Move manipulator end-effector in Cartesian space using Effort control
+string task_name
+geometry_msgs/Point target_position
+float64 target_pitch
+float64 duration_sec
+---
+# Result
+bool success
+string message
+geometry_msgs/Point final_position
+float64 final_position_error
+float64 rms_tracking_error
+---
+# Feedback
+float64 progress
+float64 position_error
+float64[4] joint_efforts

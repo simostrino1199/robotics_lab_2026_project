@@ -1,0 +1,297 @@
+<?xml version="1.0" ?>
+<sdf version="1.9">
+  <world name="coop_workshop">
+    <gravity>0 0 -9.81</gravity>
+
+    <!-- Gazebo Harmonic System Plugins -->
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+    <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+    <plugin filename="gz-sim-contact-system" name="gz::sim::systems::Contact"/>
+
+    <!-- GUI Camera -->
+    <gui fullscreen="0">
+      <plugin filename="GzScene3D" name="3D View">
+        <gz-gui>
+          <title>3D View</title>
+          <property type="bool" key="showTitleBar">false</property>
+          <property type="string" key="state">docked</property>
+        </gz-gui>
+        <engine>ogre2</engine>
+        <scene>scene</scene>
+        <ambient_light>0.5 0.5 0.5</ambient_light>
+        <background_color>0.85 0.88 0.92</background_color>
+        <camera_pose>-3.2 -3.2 3.4 0 0.62 0.72</camera_pose>
+        <camera_clip>
+          <near>0.05</near>
+          <far>100</far>
+        </camera_clip>
+      </plugin>
+    </gui>
+
+    <!-- Lighting -->
+    <light type="directional" name="sun">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 10 0 0 0</pose>
+      <diffuse>0.85 0.85 0.85 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <attenuation>
+        <range>1000</range>
+        <constant>0.9</constant>
+        <linear>0.01</linear>
+        <quadratic>0.001</quadratic>
+      </attenuation>
+      <direction>-0.4 0.2 -0.9</direction>
+    </light>
+
+    <light type="point" name="workbench_lamp">
+      <cast_shadows>false</cast_shadows>
+      <pose>1.3 0.0 2.4 0 0 0</pose>
+      <diffuse>0.6 0.6 0.6 1</diffuse>
+      <specular>0.1 0.1 0.1 1</specular>
+      <attenuation>
+        <range>10</range>
+        <constant>0.6</constant>
+        <linear>0.05</linear>
+        <quadratic>0.01</quadratic>
+      </attenuation>
+    </light>
+
+    <!-- Floor -->
+    <model name="workshop_floor">
+      <static>true</static>
+      <pose>0 0 0 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <plane>
+              <normal>0 0 1</normal>
+              <size>12 10</size>
+            </plane>
+          </geometry>
+          <surface>
+            <friction>
+              <ode><mu>1.0</mu><mu2>1.0</mu2></ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <plane>
+              <normal>0 0 1</normal>
+              <size>12 10</size>
+            </plane>
+          </geometry>
+          <material>
+            <ambient>0.72 0.74 0.76 1</ambient>
+            <diffuse>0.78 0.80 0.82 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Perimeter Walls (8.0m x 6.0m) -->
+    <model name="wall_north">
+      <static>true</static>
+      <pose>0 3.0 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>8.2 0.15 1.0</size></box></geometry></collision>
+        <visual name="v">
+          <geometry><box><size>8.2 0.15 1.0</size></box></geometry>
+          <material><ambient>0.45 0.48 0.52 1</ambient><diffuse>0.55 0.58 0.62 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="wall_south">
+      <static>true</static>
+      <pose>0 -3.0 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>8.2 0.15 1.0</size></box></geometry></collision>
+        <visual name="v">
+          <geometry><box><size>8.2 0.15 1.0</size></box></geometry>
+          <material><ambient>0.45 0.48 0.52 1</ambient><diffuse>0.55 0.58 0.62 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="wall_east">
+      <static>true</static>
+      <pose>4.0 0 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.15 6.0 1.0</size></box></geometry></collision>
+        <visual name="v">
+          <geometry><box><size>0.15 6.0 1.0</size></box></geometry>
+          <material><ambient>0.45 0.48 0.52 1</ambient><diffuse>0.55 0.58 0.62 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="wall_west">
+      <static>true</static>
+      <pose>-4.0 0 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.15 6.0 1.0</size></box></geometry></collision>
+        <visual name="v">
+          <geometry><box><size>0.15 6.0 1.0</size></box></geometry>
+          <material><ambient>0.45 0.48 0.52 1</ambient><diffuse>0.55 0.58 0.62 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Corridor Obstacles (require reactive avoidance during vision-based navigation) -->
+    <model name="obstacle_pillar_1">
+      <static>true</static>
+      <pose>-0.85 -0.55 0.275 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.45 0.45 0.55</size></box></geometry></collision>
+        <visual name="v">
+          <geometry><box><size>0.45 0.45 0.55</size></box></geometry>
+          <material><ambient>0.35 0.35 0.38 1</ambient><diffuse>0.42 0.42 0.46 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="obstacle_pillar_2">
+      <static>true</static>
+      <pose>-0.45 0.55 0.275 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.45 0.45 0.55</size></box></geometry></collision>
+        <visual name="v">
+          <geometry><box><size>0.45 0.45 0.55</size></box></geometry>
+          <material><ambient>0.35 0.35 0.38 1</ambient><diffuse>0.42 0.42 0.46 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Input Bay Pad (South-West) -->
+    <model name="input_bay_pad">
+      <static>true</static>
+      <pose>-2.20 -1.50 0.004 0 0 0</pose>
+      <link name="link">
+        <visual name="v">
+          <geometry><box><size>0.75 0.75 0.008</size></box></geometry>
+          <material><ambient>0.25 0.28 0.32 1</ambient><diffuse>0.30 0.34 0.38 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Shipping / Delivery Bay Pad (North-West) -->
+    <model name="shipping_bay_pad">
+      <static>true</static>
+      <pose>-2.10 1.85 0.004 0 0 0</pose>
+      <link name="link">
+        <visual name="v">
+          <geometry><box><size>0.85 0.85 0.008</size></box></geometry>
+          <material><ambient>0.08 0.45 0.65 1</ambient><diffuse>0.10 0.55 0.78 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Markerless Magenta Delivery Beacon Pillar at Shipping Bay -->
+    <model name="shipping_beacon">
+      <static>true</static>
+      <pose>-2.65 1.95 1.10 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.22 0.22 2.20</size></box></geometry></collision>
+        <visual name="v">
+          <geometry><box><size>0.22 0.22 2.20</size></box></geometry>
+          <material>
+            <ambient>0.90 0.05 0.85 1</ambient>
+            <diffuse>0.98 0.08 0.92 1</diffuse>
+            <emissive>0.18 0.01 0.16 1</emissive>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Manipulator Workbench (East) -->
+    <model name="workbench">
+      <static>true</static>
+      <pose>1.80 0.0 0.20 0 0 0</pose>
+      <link name="top">
+        <collision name="c"><geometry><box><size>0.90 1.20 0.40</size></box></geometry></collision>
+        <visual name="v">
+          <geometry><box><size>0.90 1.20 0.40</size></box></geometry>
+          <material><ambient>0.30 0.26 0.22 1</ambient><diffuse>0.42 0.36 0.30 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Markerless Yellow Visual Docking Bar on Front of Workbench (for Rover IBVS Docking) -->
+    <model name="workbench_dock_beacon">
+      <static>true</static>
+      <pose>1.345 0.0 0.24 0 0 0</pose>
+      <link name="link">
+        <visual name="v">
+          <geometry><box><size>0.02 0.24 0.16</size></box></geometry>
+          <material>
+            <ambient>0.95 0.88 0.04 1</ambient>
+            <diffuse>1.0 0.94 0.06 1</diffuse>
+            <emissive>0.22 0.20 0.01 1</emissive>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Inspection / Pass Pad (Green) -->
+    <model name="pad_pass_green">
+      <static>true</static>
+      <pose>1.45 0.38 0.405 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.22 0.22 0.01</size></box></geometry></collision>
+        <visual name="v">
+          <geometry><box><size>0.22 0.22 0.01</size></box></geometry>
+          <material><ambient>0.10 0.65 0.18 1</ambient><diffuse>0.15 0.82 0.24 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Quarantine / Reject Bin (Red) -->
+    <model name="pad_reject_red">
+      <static>true</static>
+      <pose>1.85 0.28 0.405 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.22 0.22 0.01</size></box></geometry></collision>
+        <visual name="v">
+          <geometry><box><size>0.22 0.22 0.01</size></box></geometry>
+          <material><ambient>0.72 0.10 0.10 1</ambient><diffuse>0.88 0.15 0.15 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Validated Buffer Pad (Blue) -->
+    <model name="pad_buffer_blue">
+      <static>true</static>
+      <pose>1.45 -0.38 0.405 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.22 0.22 0.01</size></box></geometry></collision>
+        <visual name="v">
+          <geometry><box><size>0.22 0.22 0.01</size></box></geometry>
+          <material><ambient>0.10 0.22 0.75 1</ambient><diffuse>0.15 0.32 0.90 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Overhead Gantry Support Pillar (visual only, behind workbench) -->
+    <model name="gantry_pillar">
+      <static>true</static>
+      <pose>2.20 0.0 0.95 0 0 0</pose>
+      <link name="link">
+        <visual name="pole">
+          <geometry><cylinder><radius>0.025</radius><length>1.10</length></cylinder></geometry>
+          <material><ambient>0.20 0.20 0.22 1</ambient><diffuse>0.25 0.25 0.28 1</diffuse></material>
+        </visual>
+        <visual name="arm">
+          <pose>-0.42 0.0 0.54 0 0 0</pose>
+          <geometry><box><size>0.88 0.04 0.04</size></box></geometry>
+          <material><ambient>0.20 0.20 0.22 1</ambient><diffuse>0.25 0.25 0.28 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+  </world>
+</sdf>

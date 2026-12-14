@@ -1,0 +1,16 @@
+# Goal: Navigate using vision-based guidance & dock to a markerless colored beacon
+string target_zone
+string beacon_color
+float64 target_distance
+float64 lateral_offset
+---
+# Result
+bool success
+string message
+float64 final_distance
+float64 final_lateral_error
+---
+# Feedback
+string phase
+float64 distance_remaining
+float64 visual_lateral_error_px

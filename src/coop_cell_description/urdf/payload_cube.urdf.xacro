@@ -1,0 +1,36 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="payload_cube">
+  <xacro:arg name="cube_type" default="defect"/>
+  <xacro:property name="t" value="$(arg cube_type)"/>
+
+  <xacro:if value="${t == 'defect'}">
+    <xacro:property name="cube_rgba" value="0.92 0.12 0.12 1"/>
+  </xacro:if>
+  <xacro:if value="${t == 'ok'}">
+    <xacro:property name="cube_rgba" value="0.12 0.85 0.25 1"/>
+  </xacro:if>
+  <xacro:if value="${t == 'validated'}">
+    <xacro:property name="cube_rgba" value="0.12 0.30 0.92 1"/>
+  </xacro:if>
+
+  <link name="link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="0.25"/>
+      <inertia ixx="0.00027" ixy="0" ixz="0" iyy="0.00027" iyz="0" izz="0.00027"/>
+    </inertial>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><box size="0.08 0.08 0.08"/></geometry>
+    </collision>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><box size="0.08 0.08 0.08"/></geometry>
+      <material name="cube_mat"><color rgba="${cube_rgba}"/></material>
+    </visual>
+  </link>
+  <gazebo reference="link">
+    <mu1>1.0</mu1>
+    <mu2>1.0</mu2>
+  </gazebo>
+</robot>
