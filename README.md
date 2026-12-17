@@ -1,6 +1,7 @@
 # Collaborative Quality-Inspection & Smart Routing Workcell (ROS 2 Jazzy + Gazebo Harmonic)
 
-Final Technical Project for **Robotics Lab 2026** (Prof. Mario Selvaggio).
+Final Technical Project for **Robotics Lab 2026** — **Simone Strino** (`sim.strino@studenti.unina.it`)  
+Course Instructor: Prof. Mario Selvaggio.
 
 This project implements a **closed-loop collaborative multi-robot workcell** in **Gazebo Harmonic** using **ROS 2 Jazzy**, integrating:
 - An **autonomous differential-drive mobile rover** (`coop_rover`) navigated via **Vision-Based IBVS** and **2D LiDAR reactive obstacle avoidance**;
@@ -69,6 +70,14 @@ flowchart LR
 
 ### Prerequisites
 - Docker environment (ROS 2 Jazzy + Gazebo Harmonic + `gz_ros2_control` + `ros2_controllers` + `OpenCV` + `Eigen3`), or native ROS 2 Jazzy + Gazebo Harmonic.
+
+### Docker Environment Setup
+```bash
+cd docker_scripts
+./docker_build_image.sh
+./docker_run_container.sh
+```
+*(Use `./docker_connect.sh` from a second host terminal to attach to the running container.)*
 
 ### Build Workspace
 ```bash

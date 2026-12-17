@@ -4,7 +4,7 @@
   <name>coop_bringup</name>
   <version>1.0.0</version>
   <description>Configurable launch system and YAML parameter profiles for the collaborative workcell.</description>
-  <maintainer email="simone@roboticslab.unina.it">Simone</maintainer>
+  <maintainer email="sim.strino@studenti.unina.it">Simone Strino</maintainer>
   <license>MIT</license>
 
   <buildtool_depend>ament_cmake</buildtool_depend>
